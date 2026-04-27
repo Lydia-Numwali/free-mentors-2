@@ -1,11 +1,25 @@
 """GraphQL schema for accounts - types, queries, and mutations."""
 import graphene
 from graphene_django import DjangoObjectType
+from graphene_django.converter import convert_django_field
 import graphql_jwt
 from django.contrib.auth import get_user_model
+from djongo.models.fields import ObjectIdField
 from bson import ObjectId
 
 User = get_user_model()
+@convert_django_field.register(ObjectIdField)
+def convert_object_id_field(field, registry=None):
+    return graphene.ID(required=not field.null)
+def get_user_by_id(user_id, **filters):
+    try:
+        return User.objects.get(id=user_id, **filters)
+    except (User.DoesNotExist, ValueError, TypeError):
+        pass
+    try:
+        return User.objects.get(id=ObjectId(str(user_id)), **filters)
+    except (User.DoesNotExist, ValueError, TypeError):
+        return None
 
 
 # --- Types ---
@@ -76,7 +90,9 @@ class CreateUserAccount(graphene.Mutation):
                 expertise=input.get('expertise', ''),
             )
             # Generate JWT token
-            token = graphql_jwt.shortcuts.get_token(user)
+            from graphql_jwt.utils import jwt_encode, jwt_payload
+            payload = jwt_payload(user)
+            token = jwt_encode(payload)
             return CreateUserAccount(
                 success=True,
                 message='Account created successfully.',
@@ -122,7 +138,9 @@ class LoginUser(graphene.Mutation):
                 token=None
             )
 
-        token = graphql_jwt.shortcuts.get_token(user)
+        from graphql_jwt.utils import jwt_encode, jwt_payload
+        payload = jwt_payload(user)
+        token = jwt_encode(payload)
         return LoginUser(
             success=True,
             message='Login successful.',
@@ -158,13 +176,8 @@ class ChangeUserToMentor(graphene.Mutation):
                 user=None
             )
 
-        try:
-            try:
-                user = User.objects.get(id=user_id)
-            except (User.DoesNotExist, ValueError):
-                oid = ObjectId(user_id)
-                user = User.objects.get(_id=oid)
-        except (User.DoesNotExist, ValueError):
+        user = get_user_by_id(user_id)
+        if user is None:
             return ChangeUserToMentor(
                 success=False,
                 message='User not found.',
@@ -197,6 +210,12 @@ class AccountsQuery(graphene.ObjectType):
 
     def resolve_all_mentors(self, info, search=None):
         mentors = User.objects.filter(role='MENTOR')
+        
+        # Exclude current user if authenticated
+        current_user = info.context.user
+        if current_user.is_authenticated:
+            mentors = mentors.exclude(id=current_user.id)
+        
         if search:
             from django.db.models import Q
             mentors = mentors.filter(
@@ -208,23 +227,7 @@ class AccountsQuery(graphene.ObjectType):
         return mentors
 
     def resolve_mentor_by_id(self, info, mentor_id):
-        try:
-            # Try to query by ID (handles both string IDs and ObjectIds)
-            from bson import ObjectId
-            try:
-                # First try as string ID
-                user = User.objects.get(id=mentor_id, role='MENTOR')
-                return user
-            except (User.DoesNotExist, ValueError):
-                # If that fails, try converting to ObjectId
-                try:
-                    oid = ObjectId(mentor_id)
-                    user = User.objects.get(_id=oid, role='MENTOR')
-                    return user
-                except:
-                    return None
-        except:
-            return None
+        return get_user_by_id(mentor_id, role='MENTOR')
 
     def resolve_all_users(self, info):
         user = info.context.user
