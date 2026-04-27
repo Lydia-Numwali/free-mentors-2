@@ -6,7 +6,6 @@ import {
   Drawer, List, ListItem, ListItemText, useMediaQuery, useTheme,
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
-import SchoolIcon from '@mui/icons-material/School';
 import { logout } from '../store/authSlice';
 
 function Navbar() {
@@ -39,7 +38,6 @@ function Navbar() {
       <Container maxWidth="lg">
         <Toolbar disableGutters sx={{ justifyContent: 'space-between' }}>
           <Box component={Link} to="/" sx={{ display: 'flex', alignItems: 'center', textDecoration: 'none', color: 'inherit' }}>
-            <SchoolIcon sx={{ color: 'primary.main', fontSize: 32, mr: 1 }} />
             <Typography variant="h6" sx={{ fontWeight: 800, background: 'linear-gradient(135deg, #0D7377, #14A3A8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
               Free Mentors
             </Typography>
