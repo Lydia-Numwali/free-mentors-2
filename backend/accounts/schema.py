@@ -3,6 +3,7 @@ import graphene
 from graphene_django import DjangoObjectType
 import graphql_jwt
 from django.contrib.auth import get_user_model
+from bson import ObjectId
 
 User = get_user_model()
 
@@ -18,13 +19,14 @@ class UserType(DjangoObjectType):
         convert_choices_to_enum = False
 
     id = graphene.ID()
-    mentor_id = graphene.ID()
     
     def resolve_id(self, info):
-        return str(self.pk) if self.pk else None
-    
-    def resolve_mentor_id(self, info):
-        return str(self.pk) if self.pk else None
+        """Convert MongoDB ObjectId to string for GraphQL."""
+        if hasattr(self, '_id') and self._id:
+            return str(self._id)
+        if hasattr(self, 'id') and self.id:
+            return str(self.id)
+        return None
 
 
 # --- Input Types ---
@@ -157,8 +159,12 @@ class ChangeUserToMentor(graphene.Mutation):
             )
 
         try:
-            user = User.objects.get(id=user_id)
-        except User.DoesNotExist:
+            try:
+                user = User.objects.get(id=user_id)
+            except (User.DoesNotExist, ValueError):
+                oid = ObjectId(user_id)
+                user = User.objects.get(_id=oid)
+        except (User.DoesNotExist, ValueError):
             return ChangeUserToMentor(
                 success=False,
                 message='User not found.',
@@ -203,9 +209,21 @@ class AccountsQuery(graphene.ObjectType):
 
     def resolve_mentor_by_id(self, info, mentor_id):
         try:
-            user = User.objects.get(id=mentor_id, role='MENTOR')
-            return user
-        except User.DoesNotExist:
+            # Try to query by ID (handles both string IDs and ObjectIds)
+            from bson import ObjectId
+            try:
+                # First try as string ID
+                user = User.objects.get(id=mentor_id, role='MENTOR')
+                return user
+            except (User.DoesNotExist, ValueError):
+                # If that fails, try converting to ObjectId
+                try:
+                    oid = ObjectId(mentor_id)
+                    user = User.objects.get(_id=oid, role='MENTOR')
+                    return user
+                except:
+                    return None
+        except:
             return None
 
     def resolve_all_users(self, info):
