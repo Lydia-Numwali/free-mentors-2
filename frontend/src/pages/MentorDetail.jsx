@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation } from '@apollo/client';
 import { useSelector } from 'react-redux';
 import {
@@ -17,6 +17,7 @@ import { CREATE_MENTORSHIP_SESSION, CREATE_REVIEW } from '../graphql/mutations';
 
 export default function MentorDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { isAuthenticated, user } = useSelector((state) => state.auth);
   const [sessionDialog, setSessionDialog] = useState(false);
   const [reviewDialog, setReviewDialog] = useState(false);
@@ -35,6 +36,14 @@ export default function MentorDetail() {
   const avgRating = reviews.length > 0 ? reviews.reduce((a, r) => a + r.rating, 0) / reviews.length : 0;
   const expertiseList = mentor?.expertise ? mentor.expertise.split(',').map(e => e.trim()).filter(Boolean) : [];
 
+  const handleRequestSessionClick = () => {
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    setSessionDialog(true);
+  };
+
   const handleRequestSession = async () => {
     if (!questions.trim()) return;
     try {
@@ -52,6 +61,11 @@ export default function MentorDetail() {
   };
 
   const handleCreateReview = async () => {
+    if (!isAuthenticated) {
+      setSnackbar({ open: true, message: 'Please log in to write a review.', severity: 'warning' });
+      navigate('/login');
+      return;
+    }
     if (!reviewForm.comment.trim()) return;
     try {
       const { data } = await createReview({ variables: { mentorId: id, rating: reviewForm.rating, comment: reviewForm.comment } });
@@ -109,16 +123,16 @@ export default function MentorDetail() {
 
             <Divider sx={{ my: 2 }} />
 
-            {isAuthenticated && user?.id !== id && (
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                <Button variant="contained" fullWidth onClick={() => setSessionDialog(true)}>
-                  Request Session
-                </Button>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+              <Button variant="contained" fullWidth onClick={handleRequestSessionClick}>
+                Request Session
+              </Button>
+              {isAuthenticated && user?.id !== id && (
                 <Button variant="outlined" fullWidth onClick={() => setReviewDialog(true)}>
                   Write a Review
                 </Button>
-              </Box>
-            )}
+              )}
+            </Box>
           </Paper>
         </Grid>
 
