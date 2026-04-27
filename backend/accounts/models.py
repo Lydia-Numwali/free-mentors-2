@@ -31,7 +31,6 @@ class User(AbstractBaseUser):
         ('ADMIN', 'Admin'),
     ]
 
-    id = models.AutoField(primary_key=True)
     firstName = models.CharField(max_length=100)
     lastName = models.CharField(max_length=100)
     email = models.EmailField(unique=True)

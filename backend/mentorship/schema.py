@@ -3,6 +3,7 @@ import graphene
 from graphene_django import DjangoObjectType
 from django.contrib.auth import get_user_model
 from .models import MentorshipSession, Review
+from bson import ObjectId
 
 User = get_user_model()
 
@@ -17,13 +18,14 @@ class MentorshipSessionType(DjangoObjectType):
         convert_choices_to_enum = False
 
     id = graphene.ID()
-    session_id = graphene.ID()
 
     def resolve_id(self, info):
-        return str(self.pk) if self.pk else None
-
-    def resolve_session_id(self, info):
-        return str(self.pk) if self.pk else None
+        """Convert MongoDB ObjectId to string for GraphQL."""
+        if hasattr(self, '_id') and self._id:
+            return str(self._id)
+        if hasattr(self, 'id') and self.id:
+            return str(self.id)
+        return None
 
 
 class ReviewType(DjangoObjectType):
@@ -36,7 +38,12 @@ class ReviewType(DjangoObjectType):
     id = graphene.ID()
 
     def resolve_id(self, info):
-        return str(self.pk) if self.pk else None
+        """Convert MongoDB ObjectId to string for GraphQL."""
+        if hasattr(self, '_id') and self._id:
+            return str(self._id)
+        if hasattr(self, 'id') and self.id:
+            return str(self.id)
+        return None
 
 
 # --- Mutations ---
@@ -70,8 +77,12 @@ class CreateMentorshipSessionRequest(graphene.Mutation):
 
         # Verify mentor exists and is actually a mentor
         try:
-            mentor = User.objects.get(id=mentor_id)
-        except User.DoesNotExist:
+            try:
+                mentor = User.objects.get(id=mentor_id)
+            except (User.DoesNotExist, ValueError):
+                oid = ObjectId(mentor_id)
+                mentor = User.objects.get(_id=oid)
+        except (User.DoesNotExist, ValueError):
             return CreateMentorshipSessionRequest(
                 success=False,
                 message='Mentor not found.',
@@ -124,8 +135,12 @@ class AcceptMentorshipSession(graphene.Mutation):
             )
 
         try:
-            session = MentorshipSession.objects.get(id=session_id)
-        except MentorshipSession.DoesNotExist:
+            try:
+                session = MentorshipSession.objects.get(id=session_id)
+            except (MentorshipSession.DoesNotExist, ValueError):
+                oid = ObjectId(session_id)
+                session = MentorshipSession.objects.get(_id=oid)
+        except (MentorshipSession.DoesNotExist, ValueError):
             return AcceptMentorshipSession(
                 success=False, message='Session not found.', session=None
             )
@@ -171,8 +186,12 @@ class RejectMentorshipSession(graphene.Mutation):
             )
 
         try:
-            session = MentorshipSession.objects.get(id=session_id)
-        except MentorshipSession.DoesNotExist:
+            try:
+                session = MentorshipSession.objects.get(id=session_id)
+            except (MentorshipSession.DoesNotExist, ValueError):
+                oid = ObjectId(session_id)
+                session = MentorshipSession.objects.get(_id=oid)
+        except (MentorshipSession.DoesNotExist, ValueError):
             return RejectMentorshipSession(
                 success=False, message='Session not found.', session=None
             )
@@ -224,8 +243,12 @@ class CreateReview(graphene.Mutation):
             )
 
         try:
-            mentor = User.objects.get(id=mentor_id, role='MENTOR')
-        except User.DoesNotExist:
+            try:
+                mentor = User.objects.get(id=mentor_id, role='MENTOR')
+            except (User.DoesNotExist, ValueError):
+                oid = ObjectId(mentor_id)
+                mentor = User.objects.get(_id=oid, role='MENTOR')
+        except (User.DoesNotExist, ValueError):
             return CreateReview(
                 success=False, message='Mentor not found.', review=None
             )
@@ -273,8 +296,12 @@ class HideReview(graphene.Mutation):
             )
 
         try:
-            review = Review.objects.get(id=review_id)
-        except Review.DoesNotExist:
+            try:
+                review = Review.objects.get(id=review_id)
+            except (Review.DoesNotExist, ValueError):
+                oid = ObjectId(review_id)
+                review = Review.objects.get(_id=oid)
+        except (Review.DoesNotExist, ValueError):
             return HideReview(
                 success=False, message='Review not found.', review=None
             )
