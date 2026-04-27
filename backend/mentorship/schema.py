@@ -6,6 +6,15 @@ from .models import MentorshipSession, Review
 from bson import ObjectId
 
 User = get_user_model()
+def get_object_by_id(model, object_id, **filters):
+    try:
+        return model.objects.get(id=object_id, **filters)
+    except (model.DoesNotExist, ValueError, TypeError):
+        pass
+    try:
+        return model.objects.get(id=ObjectId(str(object_id)), **filters)
+    except (model.DoesNotExist, ValueError, TypeError):
+        return None
 
 
 # --- Types ---
@@ -76,13 +85,8 @@ class CreateMentorshipSessionRequest(graphene.Mutation):
             )
 
         # Verify mentor exists and is actually a mentor
-        try:
-            try:
-                mentor = User.objects.get(id=mentor_id)
-            except (User.DoesNotExist, ValueError):
-                oid = ObjectId(mentor_id)
-                mentor = User.objects.get(_id=oid)
-        except (User.DoesNotExist, ValueError):
+        mentor = get_object_by_id(User, mentor_id)
+        if mentor is None:
             return CreateMentorshipSessionRequest(
                 success=False,
                 message='Mentor not found.',
@@ -134,13 +138,8 @@ class AcceptMentorshipSession(graphene.Mutation):
                 success=False, message='Authentication required.', session=None
             )
 
-        try:
-            try:
-                session = MentorshipSession.objects.get(id=session_id)
-            except (MentorshipSession.DoesNotExist, ValueError):
-                oid = ObjectId(session_id)
-                session = MentorshipSession.objects.get(_id=oid)
-        except (MentorshipSession.DoesNotExist, ValueError):
+        session = get_object_by_id(MentorshipSession, session_id)
+        if session is None:
             return AcceptMentorshipSession(
                 success=False, message='Session not found.', session=None
             )
@@ -185,13 +184,8 @@ class RejectMentorshipSession(graphene.Mutation):
                 success=False, message='Authentication required.', session=None
             )
 
-        try:
-            try:
-                session = MentorshipSession.objects.get(id=session_id)
-            except (MentorshipSession.DoesNotExist, ValueError):
-                oid = ObjectId(session_id)
-                session = MentorshipSession.objects.get(_id=oid)
-        except (MentorshipSession.DoesNotExist, ValueError):
+        session = get_object_by_id(MentorshipSession, session_id)
+        if session is None:
             return RejectMentorshipSession(
                 success=False, message='Session not found.', session=None
             )
@@ -242,13 +236,8 @@ class CreateReview(graphene.Mutation):
                 success=False, message='Rating must be between 1 and 5.', review=None
             )
 
-        try:
-            try:
-                mentor = User.objects.get(id=mentor_id, role='MENTOR')
-            except (User.DoesNotExist, ValueError):
-                oid = ObjectId(mentor_id)
-                mentor = User.objects.get(_id=oid, role='MENTOR')
-        except (User.DoesNotExist, ValueError):
+        mentor = get_object_by_id(User, mentor_id, role='MENTOR')
+        if mentor is None:
             return CreateReview(
                 success=False, message='Mentor not found.', review=None
             )
@@ -295,13 +284,8 @@ class HideReview(graphene.Mutation):
                 review=None
             )
 
-        try:
-            try:
-                review = Review.objects.get(id=review_id)
-            except (Review.DoesNotExist, ValueError):
-                oid = ObjectId(review_id)
-                review = Review.objects.get(_id=oid)
-        except (Review.DoesNotExist, ValueError):
+        review = get_object_by_id(Review, review_id)
+        if review is None:
             return HideReview(
                 success=False, message='Review not found.', review=None
             )
@@ -341,7 +325,10 @@ class MentorshipQuery(graphene.ObjectType):
         return MentorshipSession.objects.filter(mentor=user)
 
     def resolve_mentor_reviews(self, info, mentor_id):
-        return Review.objects.filter(mentor_id=mentor_id, isHidden=False)
+        mentor = get_object_by_id(User, mentor_id, role='MENTOR')
+        if mentor is None:
+            return Review.objects.none()
+        return Review.objects.filter(mentor=mentor, isHidden=False)
 
 
 # --- Mutation Root ---

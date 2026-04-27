@@ -1,6 +1,7 @@
 """User model for Free Mentors platform."""
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
 from django.db import models
+from djongo.models import ObjectIdField
 
 
 class UserManager(BaseUserManager):
@@ -31,6 +32,7 @@ class User(AbstractBaseUser):
         ('ADMIN', 'Admin'),
     ]
 
+    id = ObjectIdField(primary_key=True, db_column='_id')
     firstName = models.CharField(max_length=100)
     lastName = models.CharField(max_length=100)
     email = models.EmailField(unique=True)
