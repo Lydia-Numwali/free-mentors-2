@@ -1,10 +1,11 @@
 import React from 'react';
-import { Card, CardContent, Typography, Box, Avatar, IconButton, Tooltip } from '@mui/material';
+import { Card, CardContent, Typography, Box, Avatar, IconButton, Tooltip, Button } from '@mui/material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CancelIcon from '@mui/icons-material/Cancel';
+import RateReviewIcon from '@mui/icons-material/RateReview';
 import StatusChip from './StatusChip';
 
-export default function SessionCard({ session, showActions = false, onAccept, onReject, isMentorView = false }) {
+export default function SessionCard({ session, showActions = false, onAccept, onReject, onReview, isMentorView = false }) {
   const otherUser = isMentorView ? session.mentee : session.mentor;
   const dateStr = session.createdAt ? new Date(session.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
 
@@ -49,6 +50,16 @@ export default function SessionCard({ session, showActions = false, onAccept, on
                 </IconButton>
               </Tooltip>
             </Box>
+          )}
+          {!isMentorView && session.status === 'ACCEPTED' && onReview && (
+            <Button
+              size="small"
+              variant="outlined"
+              startIcon={<RateReviewIcon />}
+              onClick={() => onReview(session)}
+            >
+              Leave Review
+            </Button>
           )}
         </Box>
       </CardContent>
