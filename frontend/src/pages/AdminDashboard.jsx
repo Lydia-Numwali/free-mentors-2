@@ -113,7 +113,7 @@ export default function AdminDashboard() {
                     <TableCell>
                       {u.role === 'USER' && (
                         <Button size="small" variant="outlined" onClick={() => setConfirmDialog({ open: true, user: u })}>
-                          Make Mentor
+                          Make a Mentor
                         </Button>
                       )}
                     </TableCell>

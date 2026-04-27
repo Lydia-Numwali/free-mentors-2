@@ -28,7 +28,7 @@ class Command(BaseCommand):
 
         # --- Create Admin ---
         admin = User.objects.create_user(
-            email='admin@freementors.com',
+            email='',
             password='Admin@123',
             firstName='System',
             lastName='Admin',
