@@ -1,6 +1,7 @@
 """Models for mentorship sessions and reviews."""
 from django.db import models
 from django.conf import settings
+from djongo.models import ObjectIdField
 
 
 class MentorshipSession(models.Model):
@@ -12,7 +13,7 @@ class MentorshipSession(models.Model):
         ('REJECTED', 'Rejected'),
     ]
 
-    id = models.AutoField(primary_key=True)
+    id = ObjectIdField(primary_key=True, db_column='_id')
     mentor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -25,11 +26,7 @@ class MentorshipSession(models.Model):
     )
     questions = models.TextField()
     menteeEmail = models.EmailField()
-    status = models.CharField(
-        max_length=10,
-        choices=STATUS_CHOICES,
-        default='PENDING'
-    )
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='PENDING')
     createdAt = models.DateTimeField(auto_now_add=True)
     updatedAt = models.DateTimeField(auto_now=True)
 
@@ -44,7 +41,7 @@ class MentorshipSession(models.Model):
 class Review(models.Model):
     """A review left by a mentee for a mentor."""
 
-    id = models.AutoField(primary_key=True)
+    id = ObjectIdField(primary_key=True, db_column='_id')
     mentor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -55,7 +52,7 @@ class Review(models.Model):
         on_delete=models.CASCADE,
         related_name='reviews_given'
     )
-    rating = models.IntegerField()  # 1-5
+    rating = models.IntegerField()
     comment = models.TextField()
     isHidden = models.BooleanField(default=False)
     createdAt = models.DateTimeField(auto_now_add=True)

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useMutation } from '@apollo/client';
 import { Box, Container, Typography, Button, Paper, Alert, Snackbar } from '@mui/material';
@@ -10,7 +10,9 @@ import { setLoading, loginSuccess, loginFailure } from '../store/authSlice';
 export default function Login() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const { loading, error } = useSelector((state) => state.auth);
+  const redirectTo = location.state?.from || null;
   const [form, setForm] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' });
@@ -38,7 +40,9 @@ export default function Login() {
         setSnackbar({ open: true, message: 'Login successful!', severity: 'success' });
         const role = result.user.role;
         setTimeout(() => {
-          if (role === 'ADMIN') navigate('/dashboard/admin');
+          if (redirectTo) {
+            navigate(redirectTo);
+          } else if (role === 'ADMIN') navigate('/dashboard/admin');
           else if (role === 'MENTOR') navigate('/dashboard/mentor');
           else navigate('/dashboard/user');
         }, 500);
