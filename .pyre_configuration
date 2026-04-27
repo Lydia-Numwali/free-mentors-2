@@ -1,0 +1,12 @@
+{
+  "source_directories": [
+    "."
+  ],
+  "search_path": [
+    "C:/Users/user/.gemini/antigravity/scratch/free-mentors/backend",
+    "C:/Users/user/.gemini/antigravity/scratch/free-mentors/backend/venv/Lib/site-packages"
+  ],
+  "exclude": [
+    ".*/venv/.*"
+  ]
+}
