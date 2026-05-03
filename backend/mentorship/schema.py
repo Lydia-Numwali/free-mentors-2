@@ -325,10 +325,24 @@ class MentorshipQuery(graphene.ObjectType):
         return MentorshipSession.objects.filter(mentor=user)
 
     def resolve_mentor_reviews(self, info, mentor_id):
-        mentor = get_object_by_id(User, mentor_id, role='MENTOR')
-        if mentor is None:
-            return Review.objects.none()
-        return Review.objects.filter(mentor=mentor, isHidden=False)
+        """Get all non-hidden reviews for a specific mentor."""
+        import traceback
+        try:
+            print(f"Resolving mentor_reviews for mentor_id: {mentor_id}")
+            mentor = get_object_by_id(User, mentor_id, role='MENTOR')
+            print(f"Found mentor: {mentor}")
+            if mentor is None:
+                print("Mentor not found, returning empty list")
+                return []
+            reviews = Review.objects.filter(mentor=mentor, isHidden=False)
+            print(f"Found {reviews.count()} reviews")
+            return reviews
+        except Exception as e:
+            # Log the full error for debugging
+            print(f"Error in resolve_mentor_reviews: {str(e)}")
+            print(f"Error type: {type(e).__name__}")
+            print(f"Traceback: {traceback.format_exc()}")
+            raise
 
 
 # --- Mutation Root ---
