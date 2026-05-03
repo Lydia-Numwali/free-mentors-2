@@ -7,7 +7,7 @@ import LoadingState from '../components/LoadingState';
 import { GET_MENTOR_SESSION_REQUESTS } from '../graphql/queries';
 import { ACCEPT_SESSION, REJECT_SESSION } from '../graphql/mutations';
 
-export default function MentorDashboard() {
+export default function SessionRequests() {
   const { data, loading, error, refetch } = useQuery(GET_MENTOR_SESSION_REQUESTS);
   const [tab, setTab] = useState(0);
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' });
@@ -49,7 +49,7 @@ export default function MentorDashboard() {
 
   return (
     <Box>
-      <Typography variant="h4" fontWeight={700} sx={{ mb: 1 }}>Mentor Dashboard</Typography>
+      <Typography variant="h4" fontWeight={700} sx={{ mb: 1 }}>Session Requests</Typography>
       <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
         Manage your mentorship session requests.
       </Typography>

@@ -8,9 +8,13 @@ import Login from './pages/Login';
 import Signup from './pages/Signup';
 import MentorList from './pages/MentorList';
 import MentorDetail from './pages/MentorDetail';
-import UserDashboard from './pages/UserDashboard';
-import MentorDashboard from './pages/MentorDashboard';
-import AdminDashboard from './pages/AdminDashboard';
+import UserOverview from './pages/UserOverview';
+import MySessions from './pages/MySessions';
+import MentorOverview from './pages/MentorOverview';
+import SessionRequests from './pages/SessionRequests';
+import AdminOverview from './pages/AdminOverview';
+import ManageUsers from './pages/ManageUsers';
+import MyReviews from './pages/MyReviews';
 import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
@@ -39,12 +43,28 @@ function App() {
       {/* Protected Dashboard Routes */}
       <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
         <Route path="/dashboard" element={<Navigate to={getDashboardRedirect()} />} />
-        <Route path="/dashboard/user" element={<UserDashboard />} />
+        
+        {/* User Routes */}
+        <Route path="/dashboard/user" element={<UserOverview />} />
+        <Route path="/dashboard/user/sessions" element={<MySessions />} />
+        
+        {/* Mentor Routes */}
         <Route path="/dashboard/mentor" element={
-          <ProtectedRoute roles={['MENTOR', 'ADMIN']}><MentorDashboard /></ProtectedRoute>
+          <ProtectedRoute roles={['MENTOR', 'ADMIN']}><MentorOverview /></ProtectedRoute>
         } />
+        <Route path="/dashboard/mentor/requests" element={
+          <ProtectedRoute roles={['MENTOR', 'ADMIN']}><SessionRequests /></ProtectedRoute>
+        } />
+        <Route path="/dashboard/mentor/reviews" element={
+          <ProtectedRoute roles={['MENTOR', 'ADMIN']}><MyReviews /></ProtectedRoute>
+        } />
+        
+        {/* Admin Routes */}
         <Route path="/dashboard/admin" element={
-          <ProtectedRoute roles={['ADMIN']}><AdminDashboard /></ProtectedRoute>
+          <ProtectedRoute roles={['ADMIN']}><AdminOverview /></ProtectedRoute>
+        } />
+        <Route path="/dashboard/admin/users" element={
+          <ProtectedRoute roles={['ADMIN']}><ManageUsers /></ProtectedRoute>
         } />
       </Route>
 

@@ -12,6 +12,7 @@ import SchoolIcon from '@mui/icons-material/School';
 import EventNoteIcon from '@mui/icons-material/EventNote';
 import LogoutIcon from '@mui/icons-material/Logout';
 import HomeIcon from '@mui/icons-material/Home';
+import RateReviewIcon from '@mui/icons-material/RateReview';
 import { logout } from '../store/authSlice';
 
 const DRAWER_WIDTH = 260;
@@ -33,8 +34,12 @@ export default function DashboardLayout() {
   const menuItems = [
     { label: 'Dashboard', icon: <DashboardIcon />, path: `/dashboard/${user?.role?.toLowerCase() || 'user'}` },
     { label: 'Browse Mentors', icon: <SchoolIcon />, path: '/mentors' },
-    ...(user?.role === 'ADMIN' ? [{ label: 'Manage Users', icon: <PeopleIcon />, path: '/dashboard/admin' }] : []),
-    ...(user?.role === 'MENTOR' ? [{ label: 'Session Requests', icon: <EventNoteIcon />, path: '/dashboard/mentor' }] : []),
+    ...(user?.role === 'USER' ? [{ label: 'My Sessions', icon: <EventNoteIcon />, path: '/dashboard/user/sessions' }] : []),
+    ...(user?.role === 'MENTOR' ? [
+      { label: 'Session Requests', icon: <EventNoteIcon />, path: '/dashboard/mentor/requests' },
+      { label: 'My Reviews', icon: <RateReviewIcon />, path: '/dashboard/mentor/reviews' }
+    ] : []),
+    ...(user?.role === 'ADMIN' ? [{ label: 'Manage Users', icon: <PeopleIcon />, path: '/dashboard/admin/users' }] : []),
   ];
 
   const drawerContent = (

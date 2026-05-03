@@ -11,7 +11,7 @@ import LoadingState from '../components/LoadingState';
 import { GET_MY_SESSIONS } from '../graphql/queries';
 import { CREATE_REVIEW } from '../graphql/mutations';
 
-export default function UserDashboard() {
+export default function MySessions() {
   const { data, loading, error, refetch } = useQuery(GET_MY_SESSIONS);
   const [tab, setTab] = useState(0);
   const [reviewDialog, setReviewDialog] = useState({ open: false, session: null });
@@ -57,7 +57,7 @@ export default function UserDashboard() {
 
   return (
     <Box>
-      <Typography variant="h4" fontWeight={700} sx={{ mb: 1 }}>My Dashboard</Typography>
+      <Typography variant="h4" fontWeight={700} sx={{ mb: 1 }}>My Sessions</Typography>
       <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
         Track your mentorship session requests and their status.
       </Typography>
