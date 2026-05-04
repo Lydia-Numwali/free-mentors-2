@@ -59,6 +59,19 @@ export default function MentorOverview() {
       {/* Stats Grid */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
         <Grid item xs={12} sm={6} md={3}>
+          <Paper sx={{ p: 3 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Avatar sx={{ bgcolor: 'info.light', color: 'info.main', width: 56, height: 56 }}>
+                <StarIcon />
+              </Avatar>
+              <Box>
+                <Typography variant="h4" fontWeight={700}>4.8</Typography>
+                <Typography variant="body2" color="text.secondary">Avg Rating</Typography>
+              </Box>
+            </Box>
+          </Paper>
+        </Grid>
+        <Grid item xs={12} sm={6} md={3}>
           <StatCard
             icon={<EventNoteIcon />}
             title="Total Requests"
@@ -83,15 +96,6 @@ export default function MentorOverview() {
             value={accepted}
             color="success"
             trend={accepted > 0 ? `${accepted} active` : null}
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <StatCard
-            icon={<StarIcon />}
-            title="Avg Rating"
-            value="4.8"
-            color="info"
-            trend="Excellent"
           />
         </Grid>
       </Grid>

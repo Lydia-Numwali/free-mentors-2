@@ -36,6 +36,8 @@ export const GET_MY_SESSIONS = gql`
       id
       questions
       menteeEmail
+      sessionDate
+      sessionTime
       status
       createdAt
       mentor {
@@ -62,6 +64,8 @@ export const GET_MENTOR_SESSION_REQUESTS = gql`
       id
       questions
       menteeEmail
+      sessionDate
+      sessionTime
       status
       createdAt
       mentor {

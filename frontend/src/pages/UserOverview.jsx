@@ -70,7 +70,6 @@ export default function UserOverview() {
             title="Total Requests"
             value={sessions.length}
             color="primary"
-            trend={sessions.length > 0 ? `${sessions.length} sessions` : null}
           />
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
@@ -87,7 +86,6 @@ export default function UserOverview() {
             title="Accepted"
             value={accepted}
             color="success"
-            trend={accepted > 0 ? `${accepted} active` : null}
           />
         </Grid>
         <Grid item xs={12} sm={6} md={3}>

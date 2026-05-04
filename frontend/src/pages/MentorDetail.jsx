@@ -24,6 +24,8 @@ export default function MentorDetail() {
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [questions, setQuestions] = useState('');
+  const [sessionDate, setSessionDate] = useState('');
+  const [sessionTime, setSessionTime] = useState('');
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' });
 
   const { data, loading, error } = useQuery(GET_MENTOR_BY_ID, {
@@ -55,16 +57,23 @@ export default function MentorDetail() {
   };
 
   const handleSubmit = async () => {
-    if (!questions.trim()) return;
+    if (!questions.trim() || !sessionDate || !sessionTime) return;
     try {
       const { data: res } = await createSession({
-        variables: { mentorId: id, questions },
+        variables: { 
+          mentorId: id, 
+          questions,
+          sessionDate,
+          sessionTime
+        },
       });
       const result = res.createMentorshipSessionRequest;
       if (result.success) {
         setSnackbar({ open: true, message: 'Session request sent!', severity: 'success' });
         setDialogOpen(false);
         setQuestions('');
+        setSessionDate('');
+        setSessionTime('');
       } else {
         setSnackbar({ open: true, message: result.message, severity: 'error' });
       }
@@ -198,7 +207,7 @@ export default function MentorDetail() {
         <DialogTitle>Request a Session with {mentor.firstName}</DialogTitle>
         <DialogContent>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Describe what you'd like to discuss or get help with.
+            Describe what you'd like to discuss and select your preferred date and time.
           </Typography>
           <TextField
             label="Your questions"
@@ -208,14 +217,38 @@ export default function MentorDetail() {
             value={questions}
             onChange={(e) => setQuestions(e.target.value)}
             placeholder="e.g. I want to learn about system design..."
+            sx={{ mb: 2 }}
           />
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6}>
+              <TextField
+                label="Preferred Date"
+                type="date"
+                fullWidth
+                value={sessionDate}
+                onChange={(e) => setSessionDate(e.target.value)}
+                InputLabelProps={{ shrink: true }}
+                inputProps={{ min: new Date().toISOString().split('T')[0] }}
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField
+                label="Preferred Time"
+                type="time"
+                fullWidth
+                value={sessionTime}
+                onChange={(e) => setSessionTime(e.target.value)}
+                InputLabelProps={{ shrink: true }}
+              />
+            </Grid>
+          </Grid>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
           <Button
             variant="contained"
             onClick={handleSubmit}
-            disabled={submitting || !questions.trim()}
+            disabled={submitting || !questions.trim() || !sessionDate || !sessionTime}
           >
             {submitting ? 'Sending...' : 'Send Request'}
           </Button>

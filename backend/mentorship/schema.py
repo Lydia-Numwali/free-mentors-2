@@ -62,12 +62,15 @@ class CreateMentorshipSessionRequest(graphene.Mutation):
     class Arguments:
         mentor_id = graphene.ID(required=True)
         questions = graphene.String(required=True)
+        session_date = graphene.String(required=True)
+        session_time = graphene.String(required=True)
 
     session = graphene.Field(MentorshipSessionType)
     success = graphene.Boolean()
     message = graphene.String()
 
-    def mutate(self, info, mentor_id, questions):
+    def mutate(self, info, mentor_id, questions, session_date, session_time):
+        from datetime import datetime
         current_user = info.context.user
         if not current_user.is_authenticated:
             return CreateMentorshipSessionRequest(
@@ -107,11 +110,24 @@ class CreateMentorshipSessionRequest(graphene.Mutation):
                 session=None
             )
 
+        # Parse date and time
+        try:
+            parsed_date = datetime.strptime(session_date, '%Y-%m-%d').date()
+            parsed_time = datetime.strptime(session_time, '%H:%M').time()
+        except ValueError:
+            return CreateMentorshipSessionRequest(
+                success=False,
+                message='Invalid date or time format.',
+                session=None
+            )
+
         session = MentorshipSession.objects.create(
             mentor=mentor,
             mentee=current_user,
             questions=questions,
             menteeEmail=current_user.email,
+            sessionDate=parsed_date,
+            sessionTime=parsed_time,
             status='PENDING'
         )
 

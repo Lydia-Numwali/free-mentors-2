@@ -8,6 +8,14 @@ import StatusChip from './StatusChip';
 export default function SessionCard({ session, showActions = false, onAccept, onReject, onReview, isMentorView = false }) {
   const otherUser = isMentorView ? session.mentee : session.mentor;
   const dateStr = session.createdAt ? new Date(session.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+  
+  const formatSessionDateTime = () => {
+    if (!session.sessionDate) return null;
+    const date = new Date(session.sessionDate);
+    const dateStr = date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    const timeStr = session.sessionTime || '';
+    return `${dateStr} at ${timeStr}`;
+  };
 
   return (
     <Card sx={{ mb: 2 }}>
@@ -35,8 +43,14 @@ export default function SessionCard({ session, showActions = false, onAccept, on
           <strong>Questions:</strong> {session.questions}
         </Typography>
 
+        {formatSessionDateTime() && (
+          <Typography variant="body2" color="primary.main" sx={{ mb: 1, fontWeight: 600 }}>
+            📅 Scheduled: {formatSessionDateTime()}
+          </Typography>
+        )}
+
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 1 }}>
-          <Typography variant="caption" color="text.secondary">{dateStr}</Typography>
+          <Typography variant="caption" color="text.secondary">Requested: {dateStr}</Typography>
           {showActions && session.status === 'PENDING' && (
             <Box>
               <Tooltip title="Accept">
