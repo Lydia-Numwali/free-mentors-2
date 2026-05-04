@@ -26,6 +26,8 @@ class MentorshipSession(models.Model):
     )
     questions = models.TextField()
     menteeEmail = models.EmailField()
+    sessionDate = models.DateField(null=True, blank=True)
+    sessionTime = models.TimeField(null=True, blank=True)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='PENDING')
     createdAt = models.DateTimeField(auto_now_add=True)
     updatedAt = models.DateTimeField(auto_now=True)

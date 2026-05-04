@@ -54,13 +54,15 @@ export const CHANGE_USER_TO_MENTOR = gql`
 `;
 
 export const CREATE_MENTORSHIP_SESSION = gql`
-  mutation CreateMentorshipSession($mentorId: ID!, $questions: String!) {
-    createMentorshipSessionRequest(mentorId: $mentorId, questions: $questions) {
+  mutation CreateMentorshipSession($mentorId: ID!, $questions: String!, $sessionDate: String!, $sessionTime: String!) {
+    createMentorshipSessionRequest(mentorId: $mentorId, questions: $questions, sessionDate: $sessionDate, sessionTime: $sessionTime) {
       success
       message
       session {
         id
         questions
+        sessionDate
+        sessionTime
         status
         mentor {
           id
